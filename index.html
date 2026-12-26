@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Барбершоп «Север» — пример сайта</title>
+<meta name="claude:search" content="Демонстрационный сайт барбершопа в чёрно-золотом стиле: выбор услуг с подсчётом суммы, выбор мастера и времени, вопросы и ответы.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--card:#171717;--fg:#f4f0e6;--gold:#e6b94a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(60px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0);background:var(--bg);z-index:3}
+nav{position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);display:flex;gap:20px;justify-content:center;padding:16px;z-index:2;border-bottom:1px solid #333}
+nav a{color:var(--gold);text-decoration:none;font-weight:700}
+main{max-width:720px;margin:auto;padding:20px}
+h1,h2{font-family:Unbounded,sans-serif;line-height:1.2}
+h1{font-size:clamp(34px,10vw,72px);color:var(--gold);margin:40px 0 12px}
+h2{margin-top:52px;font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+button,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid #444;border-radius:14px;padding:14px;min-width:0}
+button{cursor:pointer}
+button[aria-pressed=true],.gold{background:var(--gold);color:#0b0b0b;border-color:var(--gold);font-weight:700}
+input{width:100%;box-sizing:border-box;margin-bottom:10px}
+details{background:var(--card);border-radius:14px;padding:14px;margin-bottom:8px}
+.sum{font:800 28px Unbounded,sans-serif;color:var(--gold)}
+#out{white-space:pre-line;border:1px dashed var(--gold);border-radius:14px;padding:16px}
+</style>
+</head>
+<body>
+<nav><a href="#services">Услуги</a><a href="#book">Запись</a><a href="#faq">Вопросы</a></nav>
+<main>
+<h1>СЕВЕР<br>BARBER</h1>
+<p>Свежий фейд. Ровная борода. Твой стиль.</p>
+<small>Пример сайта · все данные вымышленные</small>
+<h2 id="services">Собери свой образ</h2>
+<div class="grid" id="s"></div>
+<p class="sum" id="sum" aria-live="polite"></p>
+<h2>Мастер</h2><div class="grid" id="m"></div>
+<h2 id="book">Время</h2>
+<input type="date" id="d" aria-label="Дата">
+<div class="grid" id="t"></div>
+<h2>Запись</h2>
+<input id="n" placeholder="Твоё имя" aria-label="Имя">
+<button class="gold" id="go">Оформить запись</button>
+<p id="out" hidden aria-live="polite"></p>
+<h2 id="faq">Вопросы</h2>
+<details><summary>Можно без записи?</summary>Да, если есть свободный мастер.</details>
+<details><summary>Как оплатить?</summary>Картой или наличными.</details>
+<details><summary>Что если опаздываю?</summary>Позвони, и мы постараемся перенести время.</details>
+<h2>Контакты</h2><p>[ваш адрес]<br>[ваш телефон]<br>Ежедневно 10:00–21:00</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const S=[['Стрижка',1500],['Борода',900],['Камуфляж седины',800],['Укладка',500]];
+function fill(box,list,multi,cb){list.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.dataset.i=i;b.setAttribute('aria-pressed','false');b.onclick=()=>{const on=b.getAttribute('aria-pressed')==='true';if(!multi)[...box.children].forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',multi?!on:true);cb&&cb()};box.append(b)})}
+const picked=id=>[...$(id).querySelectorAll('[aria-pressed=true]')];
+const total=()=>picked('s').reduce((a,b)=>a+S[b.dataset.i][1],0);
+const show=()=>$('sum').textContent='Итого: '+total()+' ₽';
+fill($('s'),S.map(x=>x[0]+' · '+x[1]+' ₽'),true,show);
+fill($('m'),['Артём','Данил','Любой']);
+fill($('t'),['11:00','13:00','15:00','17:00','19:00']);
+const now=new Date();$('d').min=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+show();
+$('go').onclick=()=>{const s=picked('s'),m=picked('m')[0],t=picked('t')[0],d=$('d').value,n=$('n').value.trim(),o=$('out');o.hidden=false;
+if(!s.length||!m||!t||!d||!n||d<$('d').min){o.textContent='Выбери услугу, мастера, будущую дату, время и напиши имя.';return}
+o.textContent=`Демо: заявка никуда не отправлена.\n${n}, ${d.split('-').reverse().join('.')} в ${t.textContent}\nМастер: ${m.textContent}\n${s.map(b=>b.textContent).join('\n')}\nИтого: ${total()} ₽`};
+</script>
+</body>
+</html>
